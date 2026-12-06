@@ -21,8 +21,8 @@
 
 - WhatsApp, Facebook, email, calendar — no connectors wired yet. Alfredo is getting the code for them.
 - No live data: lanes are empty ("No tasks yet").
-- CI workflow written (`.github/workflows/ci.yml`: typecheck + build on push/PR) but NOT pushed: GitHub Apps cannot create files under `.github/workflows/` without the Workflows permission, and the Muse app doesn't have it — so `ci.yml` has to go up via the GitHub web UI (or a permission grant). Second blocker, once it lands: the `@hatch/space-sdk` dependency is a local file path GitHub's runners can't reach — see the note at the top of `ci.yml`. It will stay red until the SDK is available to runners.
-- GitHub labels being added (sofi, sary, work, agency, money, family, music, bug, approval-needed); issue templates added (`.github/ISSUE_TEMPLATE/task.md` from the prompt rule, `bug.md`).
+- CI workflow live (`.github/workflows/ci.yml`: typecheck + build on push/PR, uploaded via web 6 Dec, commit `7dd6258`) but it will stay red at install: the `@hatch/space-sdk` dependency is a local file path GitHub's runners can't reach — see the note at the top of `ci.yml`. It goes green only once the SDK is available to runners.
+- GitHub labels done (sofi, sary, work, agency, money, family, music, bug, approval-needed); issue templates added (`.github/ISSUE_TEMPLATE/task.md` from the prompt rule, `bug.md`).
 
 ## Next 3 steps
 
