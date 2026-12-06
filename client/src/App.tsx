@@ -597,6 +597,97 @@ function AddTaskForm({
   );
 }
 
+function formatEventTime(iso: string): string {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+    return new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", {
+      timeZone: "America/Matamoros",
+      month: "short",
+      day: "numeric",
+    });
+  }
+  return new Date(iso).toLocaleString("en-US", {
+    timeZone: "America/Matamoros",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+function CalendarEvents({
+  events,
+  calendarStatus,
+}: {
+  events: Dashboard["events"];
+  calendarStatus: Dashboard["calendarStatus"];
+}) {
+  const queryClient = useQueryClient();
+  const [error, setError] = useState("");
+  const [refreshed, setRefreshed] = useState("");
+  const refresh = useMutation({
+    mutationFn: async () => await api.refreshCalendarEvents({}),
+    onSuccess: (r) => {
+      setError("");
+      setRefreshed(
+        `Updated just now — ${r.count} event${r.count === 1 ? "" : "s"} in the next 30 days.`,
+      );
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+    },
+    onError: (e) => {
+      setError(e.message);
+      setRefreshed("");
+    },
+  });
+  return (
+    <div className="glass p-4">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="font-bold text-[var(--text)]">Upcoming events</h3>
+        <button
+          type="button"
+          onClick={() => refresh.mutate()}
+          disabled={refresh.isPending}
+          className="flex min-h-9 items-center justify-center rounded-full bg-[var(--accent)] px-4 text-sm font-bold text-[var(--accent-text)] disabled:opacity-60"
+        >
+          {refresh.isPending ? "Refreshing…" : "Refresh events"}
+        </button>
+      </div>
+      {error && <p className="mt-2 text-sm text-[var(--rose)]">{error}</p>}
+      {refreshed && (
+        <p className="mt-2 text-sm text-[var(--dim)]">{refreshed}</p>
+      )}
+      {calendarStatus === "not_connected" ? (
+        <p className="mt-2 text-sm text-[var(--dim)]">
+          Calendar not connected — connect Google Calendar (read-only) to see
+          events here. Nothing is invented; empty means empty.
+        </p>
+      ) : events.length === 0 ? (
+        <p className="mt-2 text-sm text-[var(--dim)]">
+          No events in the next 30 days.
+        </p>
+      ) : (
+        <ul className="mt-3 space-y-2">
+          {events.map((e) => (
+            <li
+              key={e.id}
+              className="rounded-2xl border border-[var(--border)] px-4 py-3"
+            >
+              <p className="font-semibold text-[var(--text)]">{e.title}</p>
+              <p className="text-sm text-[var(--dim)]">
+                {formatEventTime(e.start_at)}
+                {e.end_at ? ` – ${formatEventTime(e.end_at)}` : ""}
+                {e.location ? ` · ${e.location}` : ""}
+              </p>
+              <p className="text-xs text-[var(--dim)]">
+                {e.source} · checked {formatEventTime(e.checked_at)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function AreaSection({
   area,
   tasks,
@@ -1170,10 +1261,15 @@ export function App() {
                       Calendar
                     </h2>
                     <p className="mt-1 text-sm text-[var(--dim)]">
-                      Every task with a date, across all lanes, soonest first.
+                      Calendar events from Google Calendar, plus every task
+                      with a date, soonest first.
                     </p>
                   </div>
                   <AddTaskForm area="calendar" agents={data.agents} withDate />
+                  <CalendarEvents
+                    events={data.events}
+                    calendarStatus={data.calendarStatus}
+                  />
                   {(() => {
                     const dated = data.tasks
                       .filter((t) => t.due)

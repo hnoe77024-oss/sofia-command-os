@@ -41,10 +41,22 @@ const messageOut = z.object({
   created_at: z.string(),
 });
 
+const calendarEventOut = z.object({
+  id: z.number(),
+  title: z.string(),
+  start_at: z.string(),
+  end_at: z.string().nullable(),
+  location: z.string().nullable(),
+  source: z.string(),
+  checked_at: z.string(),
+});
+
 const dashboardResponse = z.object({
   agents: z.array(agentOut),
   tasks: z.array(taskOut),
   messages: z.array(messageOut),
+  events: z.array(calendarEventOut),
+  calendarStatus: z.enum(["connected", "not_connected"]),
 });
 type Dashboard = z.infer<typeof dashboardResponse>;
 
@@ -53,7 +65,7 @@ type Ok = z.infer<typeof okResponse>;
 
 async function loadDashboard(ctx: Ctx): Promise<Dashboard> {
   const db = ctx.db<typeof schema>();
-  const [agentRows, taskRows, messageRows] = await Promise.all([
+  const [agentRows, taskRows, messageRows, eventRows] = await Promise.all([
     db
       .select()
       .from(schema.agents)
@@ -64,6 +76,10 @@ async function loadDashboard(ctx: Ctx): Promise<Dashboard> {
       .from(schema.chatMessages)
       .orderBy(desc(schema.chatMessages.id))
       .limit(100),
+    db
+      .select()
+      .from(schema.calendarEvents)
+      .orderBy(asc(schema.calendarEvents.startAt)),
   ]);
   return {
     agents: agentRows.map((a) => ({
@@ -90,6 +106,20 @@ async function loadDashboard(ctx: Ctx): Promise<Dashboard> {
       body: m.body,
       created_at: m.createdAt.toISOString(),
     })),
+    events: eventRows.map((e) => ({
+      id: e.id,
+      title: e.title,
+      start_at: e.startAt,
+      end_at: e.endAt,
+      location: e.location,
+      source: e.source,
+      checked_at: e.checkedAt.toISOString(),
+    })),
+    // "connected" means a read-only Google Calendar token is configured in
+    // the server environment. No token, no fetch, no invented events.
+    calendarStatus: process.env.GOOGLE_CALENDAR_ACCESS_TOKEN
+      ? ("connected" as const)
+      : ("not_connected" as const),
   };
 }
 
@@ -305,6 +335,81 @@ export const Actions = {
         .where(eq(schema.chatMessages.id, args.id));
       ctx.invalidateQueries();
       return { ok: true as const };
+    },
+  }),
+
+  refreshCalendarEvents: defineAction({
+    description:
+      "Reads the next 30 days of events from Google Calendar (read-only) and replaces the cached calendar events. Needs GOOGLE_CALENDAR_ACCESS_TOKEN in the server environment — a read-only token, never stored in the repo.",
+    request: z.object({}),
+    response: z.object({
+      ok: z.literal(true),
+      count: z.number(),
+      checked_at: z.string(),
+    }),
+    async handler(ctx) {
+      const token = process.env.GOOGLE_CALENDAR_ACCESS_TOKEN;
+      if (!token) {
+        throw new Error(
+          "Calendar is not connected — set GOOGLE_CALENDAR_ACCESS_TOKEN in the server environment (read-only).",
+        );
+      }
+      const now = new Date();
+      const timeMin = now.toISOString();
+      const timeMax = new Date(
+        now.getTime() + 30 * 24 * 60 * 60 * 1000,
+      ).toISOString();
+      const url =
+        "https://www.googleapis.com/calendar/v3/calendars/primary/events" +
+        `?singleEvents=true&orderBy=startTime&maxResults=50&timeMin=${encodeURIComponent(timeMin)}&timeMax=${encodeURIComponent(timeMax)}`;
+      const res = await fetch(url, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) {
+        throw new Error(`Google Calendar returned ${res.status}`);
+      }
+      const data = (await res.json()) as {
+        items?: Array<{
+          summary?: string;
+          start?: { dateTime?: string; date?: string };
+          end?: { dateTime?: string; date?: string };
+          location?: string;
+        }>;
+      };
+      const checkedAt = new Date();
+      const events = (data.items ?? [])
+        .map((item) => ({
+          title: item.summary ?? "(No title)",
+          startAt: item.start?.dateTime ?? item.start?.date ?? null,
+          endAt: item.end?.dateTime ?? item.end?.date ?? null,
+          location: item.location ?? null,
+        }))
+        .filter(
+          (e): e is { title: string; startAt: string; endAt: string | null; location: string | null } =>
+            e.startAt !== null,
+        );
+      const db = ctx.db<typeof schema>();
+      await db
+        .delete(schema.calendarEvents)
+        .where(eq(schema.calendarEvents.source, "Google Calendar"));
+      if (events.length > 0) {
+        await db.insert(schema.calendarEvents).values(
+          events.map((e) => ({
+            title: e.title,
+            startAt: e.startAt,
+            endAt: e.endAt,
+            location: e.location,
+            source: "Google Calendar",
+            checkedAt,
+          })),
+        );
+      }
+      ctx.invalidateQueries();
+      return {
+        ok: true as const,
+        count: events.length,
+        checked_at: checkedAt.toISOString(),
+      };
     },
   }),
 } satisfies ActionsModule;

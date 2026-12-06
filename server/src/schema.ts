@@ -54,3 +54,15 @@ export const chatMessages = sqliteTable("chat_messages", {
     .notNull()
     .$defaultFn(() => new Date()),
 });
+
+export const calendarEvents = sqliteTable("calendar_events", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  title: text("title").notNull(),
+  startAt: text("start_at").notNull(),
+  endAt: text("end_at"),
+  location: text("location"),
+  source: text("source").notNull().default("Google Calendar"),
+  checkedAt: integer("checked_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});

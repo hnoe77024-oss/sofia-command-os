@@ -29,7 +29,7 @@
 ## Next 3 steps
 
 1. Freeze the 10 phone-style app areas — DONE in `docs/app-areas.md` (this update). Each area shows status, next action, owner, due date, money impact if known, source/date checked, approval needed.
-2. Connect read-only calendar first (Google Calendar, read-only — tracking issue #1, spec grounded in the current schema: no events table yet; add `calendar_events` + a read-only server action; credentials never in the public repo).
+2. Connect read-only calendar first (Google Calendar, read-only — tracking issue #1). **BUILT 6 Dec (Sofi): `calendar_events` table + migration 0003 + read-only `refreshCalendarEvents` server action + Calendar display with source/date checked. Real events verified in the source calendar (7 events Dec 7–12, incl. Osman 9:30, Tim 10:00, Joshua 10:30, publish block, Teresa). Remaining before it shows live: provision a read-only `GOOGLE_CALENDAR_ACCESS_TOKEN` in the server environment (never in the repo) and the GitHub agent's typecheck/build + end-to-end check.**
 3. Then connect read-only data one source at a time: sales log, money tracker, email triage.
 
 ## Operating rules (from Alfredo's handoff, 6 Dec 2026)
