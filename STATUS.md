@@ -21,12 +21,12 @@
 
 - WhatsApp, Facebook, email, calendar — no connectors wired yet. Alfredo is getting the code for them.
 - No live data: lanes are empty ("No tasks yet").
-- No CI yet (typecheck + build on push/PR — planned).
-- No GitHub labels/templates yet (planned: sofi, sary, work, agency, money, family, music, bug, approval-needed).
+- CI workflow written (`.github/workflows/ci.yml`: typecheck + build on push/PR) but NOT pushed: GitHub Apps cannot create files under `.github/workflows/` without the Workflows permission, and the Muse app doesn't have it — so `ci.yml` has to go up via the GitHub web UI (or a permission grant). Second blocker, once it lands: the `@hatch/space-sdk` dependency is a local file path GitHub's runners can't reach — see the note at the top of `ci.yml`. It will stay red until the SDK is available to runners.
+- GitHub labels being added (sofi, sary, work, agency, money, family, music, bug, approval-needed); issue templates added (`.github/ISSUE_TEMPLATE/task.md` from the prompt rule, `bug.md`).
 
 ## Next 3 steps
 
-1. Add GitHub labels/templates + CI (typecheck + build on push/pull request).
+1. Finish GitHub labels; resolve the CI SDK blocker so the workflow goes green.
 2. Freeze the 10 phone-style app areas (Home/Today, Work/Main Job, Agency/Email, Pipeline/CRM, Money/Budget, Family/Mom Sales, Social/Content, Passive/Music, Calendar, Agents/Tasks), each showing status, next action, owner, due date, money impact if known, source/date checked, approval needed.
 3. Connect read-only data one source at a time: calendar, sales log, money tracker, email triage.
 
