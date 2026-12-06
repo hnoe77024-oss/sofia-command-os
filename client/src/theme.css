@@ -59,7 +59,7 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Blurred living-room backdrop behind the glass panels (dark mode).
+/* Just Hustle backdrop behind the glass panels (dark mode).
    In light mode it fades right back so text stays readable. */
 .os-backdrop {
   position: fixed;

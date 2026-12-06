@@ -26,7 +26,7 @@ X,
 import { api, type ApiResponse } from "./api";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../server/src/actions";
-import livingRoom from "./assets/living-room-blur.jpg";
+import hustleBackdrop from "./assets/just-hustle.png";
 
 const FIELDS = actionFields<typeof Actions>();
 
@@ -809,7 +809,7 @@ export function App() {
     <div className={light ? "os-light" : ""}>
       <div
         className="os-backdrop"
-        style={{ backgroundImage: `url(${livingRoom})` }}
+        style={{ backgroundImage: `url(${hustleBackdrop})` }}
         aria-hidden="true"
       />
       <div className="os-tint" aria-hidden="true" />
