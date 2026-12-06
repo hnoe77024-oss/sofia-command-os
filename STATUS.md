@@ -1,6 +1,8 @@
 # Sofia Command OS — STATUS
 
 > Draft for Alfredo's review. Read-only facts only — no simulated data, no invented status. Updated 6 Dec 2026.
+>
+> **Plan status: LOCKED 6 Dec (Alfredo).** Keep building without waiting on Alfredo. CI red is a known GitHub limitation (Workflows permission + SDK reachability) — NOT the dashboard being broken.
 
 ## Current version
 
@@ -27,7 +29,7 @@
 ## Next 3 steps
 
 1. Freeze the 10 phone-style app areas — DONE in `docs/app-areas.md` (this update). Each area shows status, next action, owner, due date, money impact if known, source/date checked, approval needed.
-2. Connect read-only calendar first (Google Calendar, read-only — see the tracking issue).
+2. Connect read-only calendar first (Google Calendar, read-only — tracking issue #1, spec grounded in the current schema: no events table yet; add `calendar_events` + a read-only server action; credentials never in the public repo).
 3. Then connect read-only data one source at a time: sales log, money tracker, email triage.
 
 ## Operating rules (from Alfredo's handoff, 6 Dec 2026)
