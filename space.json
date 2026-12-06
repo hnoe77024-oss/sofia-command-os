@@ -1,0 +1,9 @@
+{
+  "description": "A live AI agents dashboard for automating family and work functions, with Sofi and Sary as main agents and room to add team agents.",
+  "entry": "client/dist/index.html",
+  "managedCronJobs": [],
+  "name": "Sofia Command OS",
+  "platformVersion": 31,
+  "runtime": "typescript",
+  "slug": "sofia-command-os"
+}
