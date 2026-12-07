@@ -1,0 +1,66 @@
+{
+  "version": "2.0.0",
+  "lanes": [
+    {
+      "id": "home-today",
+      "name": "Home/Today",
+      "owner": "Shared",
+      "status": "active"
+    },
+    {
+      "id": "work-main-job",
+      "name": "Work/Main Job",
+      "owner": "Sofi",
+      "status": "active"
+    },
+    {
+      "id": "agency-email",
+      "name": "Agency/Email",
+      "owner": "Sofi",
+      "status": "active"
+    },
+    {
+      "id": "pipeline-crm",
+      "name": "Pipeline/CRM",
+      "owner": "Sofi",
+      "status": "active"
+    },
+    {
+      "id": "money-budget",
+      "name": "Money/Budget",
+      "owner": "Sofi",
+      "status": "active"
+    },
+    {
+      "id": "family-mom-sales",
+      "name": "Family/Mom Sales",
+      "owner": "Sary",
+      "status": "active"
+    },
+    {
+      "id": "social-content",
+      "name": "Social/Content",
+      "owner": "Sofi",
+      "status": "active"
+    },
+    {
+      "id": "passive-music",
+      "name": "Passive/Music",
+      "owner": "Sofi",
+      "status": "active"
+    },
+    {
+      "id": "calendar",
+      "name": "Calendar",
+      "owner": "Sofi",
+      "status": "read-only"
+    },
+    {
+      "id": "agents-tasks",
+      "name": "Agents/Tasks",
+      "owner": "System",
+      "status": "active"
+    }
+  ],
+  "emptyStateMessage": "Needs real data"
+}
