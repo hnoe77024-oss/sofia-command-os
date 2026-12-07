@@ -863,7 +863,6 @@ export function App() {
   const [tab, setTab] = useState<TabId>("home");
   const [light, setLight] = useState(false);
   const [query, setQuery] = useState("");
-  const queryClient = useQueryClient();
   const dash = useQuery({
     queryKey: ["dashboard"],
     queryFn: () => api.getDashboard({}),
