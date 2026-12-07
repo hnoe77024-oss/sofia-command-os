@@ -2,7 +2,7 @@
 
 > Draft for Alfredo's review. Read-only facts only — no simulated data, no invented status. Updated 6 Dec 2026.
 >
-> **Plan status: LOCKED 6 Dec (Alfredo).** Keep building without waiting on Alfredo. Step 1 (build green) is done: a CI-only SDK stub lets GitHub typecheck and build the repo — verified locally 6 Dec (typecheck clean, server + client bundles built). The workflow update that turns it on lands via web upload (GitHub Apps can't push workflow files); CI should go green on the run after that. The stub is CI-only, never for a real build — the real build runs through the artifact builder pipeline.
+> **Plan status: LOCKED 6 Dec (Alfredo).** Keep building without waiting on Alfredo. Step 1 (build green) is DONE and verified: CI run #7 (commit `e330e2b`, 6 Dec 18:32) went GREEN — install, typecheck, and build all passed in 28s. Minor note: Bun 1.3.10 on the runner couldn't parse the repo's `bun.lock` (newer lockfile version), so it ignored the lockfile and resolved fresh — green anyway, lockfile not honored in CI until it's regenerated with Bun 1.3.10.
 
 ## Current version
 
@@ -19,7 +19,7 @@
 - Code & Prompts section holds the Sofi/Sary handoff doc.
 - Dark theme. Backdrop: "Just Hustle / HUSTLE BEATS TALENT" logo — live on `main` since 6 Dec (commit `15f9d9e9`).
 - GitHub labels done (sofi, sary, work, agency, money, family, music, bug, approval-needed); issue templates added (`.github/ISSUE_TEMPLATE/task.md` from the prompt rule, `bug.md`).
-- CI workflow live (`.github/workflows/ci.yml`: typecheck + build on push/PR, uploaded via web 6 Dec, commit `7dd6258`). **Step 1 done 6 Dec (Sofi): CI-only SDK stub in `ci/space-sdk-stub/` + swap script `ci/use-sdk-stub.mjs`.** The stub mirrors the SDK surface the repo uses (`defineAction`/`Ctx`/`z`, action client, `actionFields` macro, `buildClient`) so runners can typecheck and build without the real SDK, which lives only on the build machine. Typecheck + build verified locally against the stub (the stub also caught 2 real app issues, fixed same day: unused `queryClient` in `App()`, missing type declarations for image imports — `client/src/images.d.ts`). Workflow update (swap step, drop `--frozen-lockfile`) goes up via web upload; CI should go green on the run after that. The stub is never for a real build or deploy.
+- CI workflow live (`.github/workflows/ci.yml`: typecheck + build on push/PR). **Step 1 done 6 Dec (Sofi): CI-only SDK stub in `ci/space-sdk-stub/` + swap script `ci/use-sdk-stub.mjs`. CI run #7 (commit `e330e2b`, 6 Dec 18:32) went GREEN — install, typecheck, and build all passed in 28s.** The stub mirrors the SDK surface the repo uses (`defineAction`/`Ctx`/`z`, action client, `actionFields` macro, `buildClient`) so runners can typecheck and build without the real SDK, which lives only on the build machine. The stub also caught 2 real app issues, fixed same day: unused `queryClient` in `App()`, missing type declarations for image imports (`client/src/images.d.ts`). Minor: the runner's Bun 1.3.10 couldn't parse the repo's `bun.lock` (newer version), so it resolved fresh — green anyway. The stub is never for a real build or deploy.
 
 ## What is not connected
 
