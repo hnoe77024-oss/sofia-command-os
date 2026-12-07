@@ -1,42 +1,25 @@
 # Sofia Command OS — STATUS
 
-> Draft for Alfredo's review. Read-only facts only — no simulated data, no invented status. Updated 6 Dec 2026.
->
-> **Plan status: LOCKED 6 Dec (Alfredo).** Keep building without waiting on Alfredo. Step 1 (build green) is DONE and verified: CI run #7 (commit `e330e2b`, 6 Dec 18:32) went GREEN — install, typecheck, and build all passed in 28s. Minor note: Bun 1.3.10 on the runner couldn't parse the repo's `bun.lock` (newer lockfile version), so it ignored the lockfile and resolved fresh — green anyway, lockfile not honored in CI until it's regenerated with Bun 1.3.10.
+Updated 2026-12-07 01:52 CST. Read-only facts only — no simulated data.
 
-## Current version
+## Canonical surfaces
+- Live Space: Sofia Command OS (real dashboard)
+- GitHub: https://github.com/hnoe77024-oss/sofia-command-os (public code/spec truth)
+- Google Sites: look-only mockup, no sensitive data
 
-- **Version:** initial snapshot (Dec 6, 2026). No version number set in the repo yet.
-- **Repo:** https://github.com/hnoe77024-oss/sofia-command-os (public, branch `main`, HEAD `95adfdd`)
-- **Stack:** client + server, Bun / React / TypeScript / Drizzle.
-- **Specs in this repo:** `docs/handoff-2026-12-06.md` (operating styles + implementation order), `docs/master-prompt-build-spec-2026-12-06.md` (master prompt and build spec), `docs/app-areas.md` (frozen 10 app areas + fields).
+## Verified live state
+- Production Calendar read-only sync: 9 real events, status ok, last checked 2026-12-07 01:44 CST.
+- Calendar timestamp renders in America/Matamoros with year/timezone.
+- 10 frozen lanes live: Home/Today, Work/Main Job (Sofi), Agency/Email, Pipeline/CRM, Money/Budget, Family/Mom Sales (Sary), Social/Content, Passive/Music, Calendar, Agents/Tasks.
+- Empty lanes display "Needs real data".
 
-## What works
+## Sync note
+Live Space changes do not auto-push to GitHub. Repo code snapshot may lag the live Space until a current source export is pushed. Do not treat stale repo lane names as live truth.
 
-- Dashboard board renders: Home, Work Focus, Family/Mom, Marketing Agency, Record Label, Lifestyle, Social, Passive Income, Calendar, Samples. (These lane names are superseded by the frozen 10 app areas in `docs/app-areas.md` — the GitHub agent maps them when building.)
-- Task add form (task, assignee, date).
-- Work Focus DONE dial fills only from real closed tasks — nothing pre-filled.
-- Code & Prompts section holds the Sofi/Sary handoff doc.
-- Dark theme. Backdrop: "Just Hustle / HUSTLE BEATS TALENT" logo — live on `main` since 6 Dec (commit `15f9d9e9`).
-- GitHub labels done (sofi, sary, work, agency, money, family, music, bug, approval-needed); issue templates added (`.github/ISSUE_TEMPLATE/task.md` from the prompt rule, `bug.md`).
-- CI workflow live (`.github/workflows/ci.yml`: typecheck + build on push/PR). **Step 1 done 6 Dec (Sofi): CI-only SDK stub in `ci/space-sdk-stub/` + swap script `ci/use-sdk-stub.mjs`. CI run #7 (commit `e330e2b`, 6 Dec 18:32) went GREEN — install, typecheck, and build all passed in 28s.** The stub mirrors the SDK surface the repo uses (`defineAction`/`Ctx`/`z`, action client, `actionFields` macro, `buildClient`) so runners can typecheck and build without the real SDK, which lives only on the build machine. The stub also caught 2 real app issues, fixed same day: unused `queryClient` in `App()`, missing type declarations for image imports (`client/src/images.d.ts`). Minor: the runner's Bun 1.3.10 couldn't parse the repo's `bun.lock` (newer version), so it resolved fresh — green anyway. The stub is never for a real build or deploy.
+## Open tracking
+- Issue #1: Calendar read-only — production verified; close after review.
+- Issue #2: Board lanes — live Space verified; close after code snapshot sync/review.
+- Issues #3-#8 remain backlog unless superseded.
 
-## What is not connected
-
-- WhatsApp, Facebook, email, calendar — no connectors wired yet. Alfredo is getting the code for them.
-- No live data: lanes are empty ("No tasks yet").
-
-## Next 3 steps
-
-1. Freeze the 10 phone-style app areas — DONE in `docs/app-areas.md` (this update). Each area shows status, next action, owner, due date, money impact if known, source/date checked, approval needed.
-2. Connect read-only calendar first (Google Calendar, read-only — tracking issue #1). **BUILT 6 Dec (Sofi): `calendar_events` table + migration 0003 + read-only `refreshCalendarEvents` server action + Calendar display with source/date checked. Real events verified in the source calendar (7 events Dec 7–12, incl. Osman 9:30, Tim 10:00, Joshua 10:30, publish block, Teresa). Typecheck + build of the calendar code verified 6 Dec via the CI stub. Remaining before it shows live: provision a read-only `GOOGLE_CALENDAR_ACCESS_TOKEN` in the server environment (never in the repo) and the end-to-end check that events render in the running app.**
-3. Then connect read-only data one source at a time: sales log, money tracker, email triage.
-
-## Operating rules (from Alfredo's handoff, 6 Dec 2026)
-
-- Sofi: coach mode — Alfredo does the steps when it teaches him. Sary: takeover-and-guide — finish it if he's stuck, tell him to watch, explain, quiz lightly after.
-- Sary's tokens renew tonight (6 Dec) — she's back after that. Sofi runs most dashboard tasks meanwhile; Sary stays for family/Mom sales and short check-ins.
-- Read-only data first. Approval log before any send, post, spend, trade, gift/loan, or record change.
-- Money area is visibility/guardrails only — Alfredo controls spending. Crypto/trading starts as learning/paper tracking with written risk limits. Gambling is capped entertainment tracking only, never income or loophole work.
-- Public repo: code and non-private specs only. No secrets, customer/family private details, account numbers, or private finance records.
-- Prompt rule: Goal / For / Owner / Must have / Never / Looks like / Data source / Approval needed / Done when. Feedback: Keep / Change / Remove. Freeze spec before building. One owner per task.
+## Guardrails
+Public repo: code/non-private specs only. No secrets, tokens, customer/family private details, account numbers, or private finance records.
