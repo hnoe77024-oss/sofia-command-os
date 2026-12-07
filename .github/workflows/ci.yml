@@ -5,14 +5,13 @@
 # Workflows permission, which the app doesn't have. Upload it via the GitHub
 # web UI instead (repo → Add file → Upload files → .github/workflows/ci.yml).
 #
-# Second note: once it lands, the workflow will fail at `bun install` until
-# the @hatch/space-sdk dependency is reachable from GitHub's runners. The
-# repo depends on it via a local file path (file:/opt/hatch/skills/spaces/ts-runtime/dist/space-sdk.tgz)
-# that exists only on the machine where the space is built. Fix before expecting
-# a green check: make the SDK available to runners (for example, vendor the
-# 2.4 MB tarball in the repo and point the dependency at it, or publish it to
-# a registry the runners can reach). The commands below are otherwise correct
-# for this repo (see package.json scripts).
+# The repo depends on @hatch/space-sdk via a local file path
+# (file:/opt/hatch/skills/spaces/ts-runtime/dist/space-sdk.tgz) that exists
+# only on the machine where the space is built, so GitHub runners cannot
+# install it. This workflow swaps that dependency for the CI-only stub in
+# ci/space-sdk-stub (same API surface the repo uses, no runtime behavior)
+# before installing. The stub is for CI only — never use it for a real build
+# or deploy; the real build runs through the artifact builder pipeline.
 name: CI
 
 on:
@@ -29,6 +28,9 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.3.10
-      - run: bun install --frozen-lockfile
+      - run: bun ci/use-sdk-stub.mjs
+      # No --frozen-lockfile: the stub swap changes package.json on the runner,
+      # so the lockfile is re-resolved for that one dependency only.
+      - run: bun install
       - run: bun run typecheck
       - run: bun run build
